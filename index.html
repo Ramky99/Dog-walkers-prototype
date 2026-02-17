@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawPals Prototype - Vivo x200fe (6.3")</title>
+    <!-- Importing a premium font for that wow factor -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            /* Vibrant Coral */
+            --primary-dark: #E05555;
+            --secondary: #4ECDC4;
+            /* Teal for trust */
+            --bg: #F7F9FC;
+            --text-dark: #2D3436;
+            --text-light: #636E72;
+            --white: #FFFFFF;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #2D3436;
+            /* Dark background to frame the phone */
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Phone Frame - Mimicking Vivo x200fe Dimensions (approx 20:9 ratio) */
+        .phone-frame {
+            width: 360px;
+            /* CSS pixels width for mobile typically 360-390 */
+            height: 780px;
+            /* Tall screen */
+            background-color: var(--bg);
+            border-radius: 36px;
+            box-shadow: 0 0 0 12px #111, 0 20px 50px rgba(0, 0, 0, 0.5);
+            /* Bezel + Shadow */
+            position: relative;
+            overflow: hidden;
+            /* Clips content to rounded corners */
+            border: 8px solid #111;
+            /* Inner bezel */
+        }
+
+        /* Dynamic notch/camera punch hole */
+        .notch {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background-color: #000;
+            border-radius: 50%;
+            z-index: 1000;
+        }
+
+        /* Screen Container */
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            background: var(--bg);
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        /* --- UI COMPONENTS --- */
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            transition: var(--transition);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            box-shadow: none;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+            width: 100%;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #ddd;
+            border-radius: var(--radius-md);
+            background: var(--white);
+            font-family: inherit;
+            box-sizing: border-box;
+            /* Fix padding issues */
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+
+        /* --- SCREEN 1: SPLASH & AUTH --- */
+        #screen-auth {
+            justify-content: center;
+            align-items: center;
+            padding: 32px;
+            box-sizing: border-box;
+            background: linear-gradient(135deg, var(--white) 0%, #FFF0F0 100%);
+        }
+
+        .logo-area {
+            margin-bottom: 48px;
+            text-align: center;
+        }
+
+        .logo-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-20px);
+            }
+
+            60% {
+                transform: translateY(-10px);
+            }
+        }
+
+        h1 {
+            color: var(--text-dark);
+            margin: 0;
+            font-size: 32px;
+        }
+
+        p {
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* --- SCREEN 1.5: SIGN UP --- */
+        #screen-signup {
+            padding: 32px;
+            box-sizing: border-box;
+            background: var(--bg);
+            justify-content: center;
+        }
+
+        /* --- SCREEN 2: HOME (MAP) --- */
+        #screen-home {
+            background: var(--white);
+        }
+
+        .map-placeholder {
+            flex: 1;
+            background-color: #e5e3df;
+            /* Google Maps grey */
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/OpenStreetMap_Logo_Map.png/640px-OpenStreetMap_Logo_Map.png');
+            /* Generic Map BG */
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        /* Walker Pins on Map */
+        .pin {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            font-size: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 107, 107, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 107, 107, 0);
+            }
+        }
+
+        .bottom-sheet {
+            background: var(--white);
+            border-radius: 32px 32px 0 0;
+            padding: 32px;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.1);
+            z-index: 20;
+            transform: translateY(0);
+            transition: var(--transition);
+        }
+
+        .dog-selector {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .dog-card {
+            min-width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: #F0F2F5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .dog-card.selected {
+            border-color: var(--primary);
+            background: #FFF0F0;
+        }
+
+        /* --- SCREEN: ADD DOG --- */
+        #screen-add-dog {
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        /* --- SCREEN 3: BOOKING --- */
+        #screen-booking {
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            margin-top: 40px;
+        }
+
+        .back-btn {
+            background: #F0F2F5;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-right: 16px;
+        }
+
+        .walker-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            /* Clickable now */
+            transition: var(--transition);
+        }
+
+        .walker-card:active {
+            transform: scale(0.98);
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            background: #ddd;
+            border-radius: 50%;
+            background-image: url('https://randomuser.me/api/portraits/men/32.jpg');
+            background-size: cover;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .time-slot {
+            padding: 12px;
+            background: var(--white);
+            border: 1px solid #eee;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .time-slot.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* --- SCREEN: WALKER PROFILE --- */
+        #screen-walker-profile {
+            padding: 24px;
+            box-sizing: border-box;
+            background: var(--white);
+            /* White background for profile */
+        }
+
+        .review-card {
+            background: #F7F9FC;
+            padding: 16px;
+            border-radius: 16px;
+            margin-top: 8px;
+            font-style: italic;
+            color: #555;
+        }
+
+        /* Nav Bar */
+        .nav-bar {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80px;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .nav-item {
+            font-size: 24px;
+            color: #bdc3c7;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        /* Success Overlay */
+        #payment-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+
+        #payment-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .success-card {
+            background: white;
+            width: 80%;
+            padding: 32px;
+            border-radius: 32px;
+            text-align: center;
+            transform: scale(0.8);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #payment-overlay.show .success-card {
+            transform: scale(1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="phone-frame">
+        <div class="notch"></div>
+
+        <!-- AUTH SCREEN -->
+        <div id="screen-auth" class="screen active">
+            <div class="logo-area">
+                <div class="logo-icon">🐾</div>
+                <h1>PawPals</h1>
+                <p>Trusted walkers for your best friend.</p>
+            </div>
+
+            <div class="input-group">
+                <input type="email" placeholder="Email Address" value="owner@example.com">
+            </div>
+            <div class="input-group">
+                <input type="password" placeholder="Password" value="password123">
+            </div>
+
+            <button class="btn" onclick="goToScreen('screen-home')">Log In</button>
+            <p style="text-align: center; margin-top: 24px; font-size: 14px;">Don't have an account? <b
+                    style="cursor:pointer; color:var(--primary);" onclick="goToScreen('screen-signup')">Sign Up</b></p>
+        </div>
+
+        <!-- NEW SIGNUP SCREEN -->
+        <div id="screen-signup" class="screen">
+            <div class="header" style="width: 100%;">
+                <div class="back-btn" onclick="goToScreen('screen-auth')">←</div>
+                <h2 style="margin:0;">Create Account</h2>
+            </div>
+            <div style="flex:1; width:100%; display:flex; flex-direction:column; justify-content:center;">
+                <div class="input-group">
+                    <input type="text" placeholder="Full Name">
+                </div>
+                <div class="input-group">
+                    <input type="email" placeholder="Email Address">
+                </div>
+                <div class="input-group">
+                    <input type="password" placeholder="Password">
+                </div>
+                <button class="btn" onclick="goToScreen('screen-home')">Create Account</button>
+            </div>
+        </div>
+
+        <!-- NEW ADD DOG SCREEN -->
+        <div id="screen-add-dog" class="screen">
+            <div class="header">
+                <div class="back-btn" onclick="goToScreen('screen-home')">←</div>
+                <h2 style="margin:0;">New Dog Profile</h2>
+            </div>
+
+            <div style="text-align:center; margin-bottom: 32px;">
+                <div
+                    style="width:100px; height:100px; background:#f0f0f0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:40px;">
+                    📸</div>
+                <p style="color:var(--primary); font-size:14px; margin-top:8px;">Upload Photo</p>
+            </div>
+
+            <div class="input-group"><input type="text" id="new-dog-name" placeholder="Dog's Name"></div>
+            <div class="input-group"><input type="text" placeholder="Breed"></div>
+            <div class="input-group"><input type="number" placeholder="Age"></div>
+
+            <div style="margin-top:auto; width:100%;">
+                <button class="btn" onclick="saveDog()">Save Profile</button>
+            </div>
+        </div>
+
+        <!-- HOME SCREEN -->
+        <div id="screen-home" class="screen">
+            <div class="map-placeholder">
+                <!-- Fake Pins -->
+                <div class="pin" style="top: 30%; left: 40%;" onclick="goToScreen('screen-walker-profile')">🚶‍♂️</div>
+                <div class="pin" style="top: 50%; left: 70%;" onclick="goToScreen('screen-walker-profile')">🚶‍♀️</div>
+                <div class="pin" style="top: 20%; left: 60%; background: var(--primary); color: white;">🐶</div>
+            </div>
+
+            <div class="bottom-sheet">
+                <h3>Who needs a walk?</h3>
+                <div class="dog-selector" id="dog-list">
+                    <div class="dog-card selected" onclick="selectDog(this)">🐶</div>
+                    <div class="dog-card" onclick="selectDog(this)">🐕</div>
+                    <div class="dog-card" style="font-size:20px; color:#aaa; min-width:80px;"
+                        onclick="goToScreen('screen-add-dog')">+ Add</div>
+                </div>
+
+                <button class="btn" onclick="goToScreen('screen-booking')">Schedule a Walk</button>
+            </div>
+
+            <div class="nav-bar">
+                <div class="nav-item active">🏠</div>
+                <div class="nav-item">📅</div>
+                <div class="nav-item">💬</div>
+                <div class="nav-item">👤</div>
+            </div>
+        </div>
+
+        <!-- BOOKING SCREEN -->
+        <div id="screen-booking" class="screen">
+            <div class="header">
+                <div class="back-btn" onclick="goToScreen('screen-home')">←</div>
+                <h2 style="margin:0; font-size: 20px;">Book a Walk</h2>
+            </div>
+
+            <!-- Made Clickable -->
+            <div class="walker-card" onclick="goToScreen('screen-walker-profile')">
+                <div class="avatar"></div>
+                <div>
+                    <h3 style="margin:0;">Alex R.</h3>
+                    <p style="margin:4px 0; color: gold;">★ 4.9 (120 reviews)</p>
+                    <p style="margin:0; font-size: 14px; color: #888;">1.2 miles away</p>
+                    <p style="margin:4px 0 0 0; font-size: 12px; color: var(--primary);">View Profile →</p>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 16px;">Select Time (Tomorrow)</h3>
+            <div class="calendar-grid">
+                <div class="time-slot" onclick="selectTime(this)">09:00</div>
+                <div class="time-slot" onclick="selectTime(this)">10:00</div>
+                <div class="time-slot" onclick="selectTime(this)">11:00</div>
+                <div class="time-slot selected" onclick="selectTime(this)">12:00</div>
+                <div class="time-slot" onclick="selectTime(this)">13:00</div>
+                <div class="time-slot" onclick="selectTime(this)">14:00</div>
+                <div class="time-slot" onclick="selectTime(this)">15:00</div>
+                <div class="time-slot" onclick="selectTime(this)">16:00</div>
+            </div>
+
+            <div style="margin-top: auto; padding-top: 32px;">
+                <div style="display:flex; justify-content: space-between; margin-bottom: 24px;">
+                    <span style="color:#666;">Total (1 hour)</span>
+                    <span style="font-weight: 700; font-size: 18px;">$25.00</span>
+                </div>
+                <button class="btn" onclick="confirmBooking()">Confirm & Pay</button>
+            </div>
+        </div>
+
+        <!-- NEW WALKER PROFILE SCREEN -->
+        <div id="screen-walker-profile" class="screen">
+            <div class="header">
+                <div class="back-btn" onclick="goToScreen('screen-booking')">←</div>
+                <h2 style="margin:0;">Walker Profile</h2>
+            </div>
+
+            <div style="flex:1; overflow-y:auto;">
+                <div style="text-align:center; margin-bottom:24px;">
+                    <div class="avatar" style="width:100px; height:100px; margin:0 auto 16px;"></div>
+                    <h2 style="margin:0;">Alex R.</h2>
+                    <p style="color:gold; font-size:18px; margin:4px 0;">★★★★★ 5.0</p>
+                    <p style="color:#888;">Professional Dog Whisperer</p>
+                </div>
+
+                <div
+                    style="background:#F7F9FC; padding:16px; border-radius:16px; display:flex; justify-content:space-around; margin-bottom:24px;">
+                    <div style="text-align:center;">
+                        <b style="font-size:18px;">120+</b><br><span style="font-size:12px; color:#888;">Walks</span>
+                    </div>
+                    <div style="text-align:center;">
+                        <b style="font-size:18px;">5yr</b><br><span style="font-size:12px; color:#888;">Exp</span>
+                    </div>
+                    <div style="text-align:center;">
+                        <b style="font-size:18px;">100%</b><br><span style="font-size:12px; color:#888;">Reliable</span>
+                    </div>
+                </div>
+
+                <h4 style="margin-bottom:8px;">About</h4>
+                <p style="color:#555; line-height:1.6; margin-top:0;">Hi, I'm Alex! I love dogs and have been walking
+                    them for 5 years. I specialize in high-energy breeds like Huskies and Shepherds.</p>
+
+                <h4 style="margin-bottom:8px;">Recent Reviews</h4>
+                <div class="review-card">"Alex is great! My dog Buddy loves him." - Sarah</div>
+                <div class="review-card">"Always on time and sends great photos." - Mike</div>
+            </div>
+
+            <div style="padding-top:16px;">
+                <button class="btn" onclick="goToScreen('screen-booking')">Book Alex Now</button>
+            </div>
+        </div>
+
+        <!-- PAYMENT SUCCESS OVERLAY -->
+        <div id="payment-overlay">
+            <div class="success-card">
+                <div style="font-size: 64px; margin-bottom: 16px;">🎉</div>
+                <h2 style="margin:0 0 16px 0;">Booking Confirmed!</h2>
+                <p style="color: #666; margin-bottom: 24px;">Alex will pick up Buddy tomorrow at 12:00 PM.</p>
+                <button class="btn" onclick="resetPrototype()">Done</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function goToScreen(screenId) {
+            // Hide all active screens
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            // Show target screen
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function selectDog(el) {
+            document.querySelectorAll('.dog-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function selectTime(el) {
+            document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function confirmBooking() {
+            const overlay = document.getElementById('payment-overlay');
+            overlay.classList.add('show');
+        }
+
+        function resetPrototype() {
+            document.getElementById('payment-overlay').classList.remove('show');
+            goToScreen('screen-home');
+        }
+
+        function saveDog() {
+            // Fake saving logic
+            const name = document.getElementById('new-dog-name').value || "New Dog";
+            const list = document.getElementById('dog-list');
+            const addBtn = list.lastElementChild;
+
+            // Create new card mock
+            const div = document.createElement('div');
+            div.className = 'dog-card';
+            div.innerHTML = '🐩'; // Poodle emoji for new dog
+            div.onclick = function () { selectDog(this); };
+
+            // Insert before the "+ Add" button
+            list.insertBefore(div, addBtn);
+
+            // Go back home
+            goToScreen('screen-home');
+
+            // Clear input
+            document.getElementById('new-dog-name').value = "";
+        }
+    </script>
+</body>
+
+</html>
